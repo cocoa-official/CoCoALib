@@ -82,11 +82,15 @@ namespace CoCoA
   class LinDepMill_generic: public LinDepMillBase
   {
   public:
-    LinDepMill_generic(const ring& k, long dim);
+    // ctor is private (see below)
     bool myAppendVec(const std::vector<RingElem>& v) override final;
     const std::vector<RingElem>& myLinReln() const override final { return myLinRelnValue; }
 // DEFAULT DTOR is OK    virtual ~LinDepMill_generic();
   
+  private: // ctor
+    LinDepMill_generic(const ring& k, long dim); // called only by LinDepMill ctor
+    friend LinDepMill;
+
   private:
     std::vector< std::vector<RingElem> > myM;
     std::vector< std::vector<RingElem> > myRowRepr;
@@ -105,7 +109,8 @@ namespace CoCoA
   }
 
   
-  // What is rtn value???
+  // rtn value is true iff vec reduced to zero (i.e. was in the span of earlier vecs)
+  // If reduces to zero then a linear dependency is kept in myLinRelnValue
   bool LinDepMill_generic::myAppendVec(const std::vector<RingElem>& vec)
   {
     myCheckVec(vec);
@@ -124,19 +129,18 @@ namespace CoCoA
       for (long j=0; j < len(myRowRepr[i]); ++j)
         myLinRelnValue[j] -= c*myRowRepr[i][j];
     }
-    bool ReducedToZero = true;
+    bool IsLinDep = true;
     for (long i=0; i < myDim; ++i)
     {
       if (IsZero(v[i]))  continue;
-      // if v!=0 add it to the mill:
-      ReducedToZero = false;
+      // if v!=0 adjoin it to the mill:
+      IsLinDep = false;
       myM.push_back(v);
       myColIndices.push_back(i);
       myRowRepr.push_back(myLinRelnValue);
       break;
     }
-    // v is reduced: if 0 -> myLinRelnValue; else -> mill
-    return ReducedToZero;
+    return IsLinDep;
   }
 
 
@@ -145,11 +149,14 @@ namespace CoCoA
   class LinDepMill_Fp: public LinDepMillBase
   {
   public:
-    LinDepMill_Fp(const ring& k, long dim);
+    // ctor is private (see below)
     bool myAppendVec(const std::vector<RingElem>& v) override final;
     const std::vector<RingElem>& myLinReln() const override final  { return myLinRelnValue; }
 // DEFAULT DTOR is OK    virtual ~LinDepMill_Fp();
   
+  private: // private ctor
+    LinDepMill_Fp(const ring& k, long dim); // called only by LinDepMill ctor
+    friend class LinDepMill;
   private:
     // std::vector< std::vector<RingElem> > myM;
     // std::vector< std::vector<RingElem> > myRowRepr;
@@ -165,7 +172,7 @@ namespace CoCoA
       myArithModP(ConvertTo<long>(characteristic(k))),
       myMill(myArithModP,dim)
   {
-/* Check args*/
+    // Args already checked by caller LinDepMill::LinDepMill (see below)
   }
 
 
@@ -175,20 +182,21 @@ namespace CoCoA
     vector<SmallFpImpl::value> vec(myDim);
     for (int i=0; i < myDim; ++i)
       vec[i] = myArithModP.myReduce(ConvertTo<BigInt>(v[i]));
-    const bool ReducedToZero = myMill.myAppendVec(vec);
-    if (ReducedToZero)
+    const bool IsLinDep = myMill.myAppendVec(vec);
+    if (IsLinDep)
     {
       const vector<SmallFpImpl::value>& reln = myMill.myLinReln();
       myLinRelnValue.resize(len(reln), zero(myRing));
       for (int i=0; i < len(reln); ++i)
         myLinRelnValue[i] = myArithModP.myExportNonNeg(reln[i]);
     }
-    return ReducedToZero;
+    return IsLinDep;
   }
 
 
   LinDepMill::LinDepMill(const ring& k, long dim)
   {
+    // Base class LinDepMillBase will check args for sanity
     if (IsRingFp(k))
       myImpl.reset(new LinDepMill_Fp(k, dim));
     else
