@@ -81,16 +81,13 @@ namespace CoCoA
 
   class LinDepMill_generic: public LinDepMillBase
   {
-  public:
-    // ctor is private (see below)
+  private:  // this impl is only called from class LinDepMill
+    friend LinDepMill;
+    LinDepMill_generic(const ring& k, long dim); // called only by LinDepMill ctor
     bool myAppendVec(const std::vector<RingElem>& v) override final;
     const std::vector<RingElem>& myLinReln() const override final { return myLinRelnValue; }
 // DEFAULT DTOR is OK    virtual ~LinDepMill_generic();
   
-  private: // ctor
-    LinDepMill_generic(const ring& k, long dim); // called only by LinDepMill ctor
-    friend LinDepMill;
-
   private:
     std::vector< std::vector<RingElem> > myM;
     std::vector< std::vector<RingElem> > myRowRepr;
@@ -148,22 +145,17 @@ namespace CoCoA
 
   class LinDepMill_Fp: public LinDepMillBase
   {
-  public:
-    // ctor is private (see below)
+  private:  // this impl is only called from class LinDepMill
+    friend class LinDepMill;
+    LinDepMill_Fp(const ring& k, long dim);
     bool myAppendVec(const std::vector<RingElem>& v) override final;
     const std::vector<RingElem>& myLinReln() const override final  { return myLinRelnValue; }
 // DEFAULT DTOR is OK    virtual ~LinDepMill_Fp();
   
-  private: // private ctor
-    LinDepMill_Fp(const ring& k, long dim); // called only by LinDepMill ctor
-    friend class LinDepMill;
   private:
-    // std::vector< std::vector<RingElem> > myM;
-    // std::vector< std::vector<RingElem> > myRowRepr;
-    // std::vector<int> myColIndices;
     std::vector<RingElem> myLinRelnValue;
     SmallFpImpl myArithModP;
-    LinDepFp myMill;
+    LinDepFp myMill;  // this member does the actual work
   };
 
   LinDepMill_Fp::LinDepMill_Fp(const ring& k, long dim):
@@ -172,7 +164,7 @@ namespace CoCoA
       myArithModP(ConvertTo<long>(characteristic(k))),
       myMill(myArithModP,dim)
   {
-    // Args already checked by caller LinDepMill::LinDepMill (see below)
+    // Args already checked by base class LinDepMillBase
   }
 
 
