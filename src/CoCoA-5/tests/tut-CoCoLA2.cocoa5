@@ -231,14 +231,14 @@ C1000 := BlockMat([[M*V | M in matrices]]);
 invC := inverse(C1000);  invC;
 invC := mat(RelRing, invC);  invC;
 
-B1 := TutEvalPolyInMatList(ScalarProduct(QB, GetCol(invC,1)),
-			[A1,A2]);
-B2 := TutEvalPolyInMatList(ScalarProduct(QB, GetCol(invC,2)),
-			[A1,A2]);
-B3 := TutEvalPolyInMatList(ScalarProduct(QB, GetCol(invC,3)),
-			[A1,A2]);
-B4 := TutEvalPolyInMatList(ScalarProduct(QB, GetCol(invC,4)),
-			[A1,A2]);
+B1 := TutEvalPolyInMatList(DotProduct(QB, GetCol(invC,1)),
+			   [A1,A2]);
+B2 := TutEvalPolyInMatList(DotProduct(QB, GetCol(invC,2)),
+			   [A1,A2]);
+B3 := TutEvalPolyInMatList(DotProduct(QB, GetCol(invC,3)),
+			   [A1,A2]);
+B4 := TutEvalPolyInMatList(DotProduct(QB, GetCol(invC,4)),
+			   [A1,A2]);
 
 B1; B2; B3; B4;
 

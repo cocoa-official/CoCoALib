@@ -71,7 +71,7 @@ J := product(WithoutNth(Q,1));
 repr1 := GenRepr(1, Q[1] + J); -- 1 = q+j
 -- NOTE: GenRepr is a costly function
 
-E[1] := ScalarProduct(gens(J), last(repr1, NumGens(J))); -- j = 1-q
+E[1] := DotProduct(gens(J), last(repr1, NumGens(J))); -- j = 1-q
 E[1];
 E[1] - 1 IsIn Q[1];  -- E1 = 1 mod Q[1]
 E[1] IsIn Q[2];      -- E1 = 0 mod Q[2]
@@ -80,13 +80,13 @@ E[1] IsIn Q[3];      -- E1 = 0 mod Q[3]
 ------------------------------
 J := product(WithoutNth(Q,2));
 repr1 := GenRepr(one(P), Q[2] + J);
-E[2] := ScalarProduct(gens(J), last(repr1, NumGens(J)));
+E[2] := DotProduct(gens(J), last(repr1, NumGens(J)));
 E[2];
 
 ------------------------------
 J := product(WithoutNth(Q,3));
 repr1 := GenRepr(one(P), Q[3] + J);
-E[3] := ScalarProduct(gens(J), last(repr1, NumGens(J)));
+E[3] := DotProduct(gens(J), last(repr1, NumGens(J)));
 E[3];
 
 indent(E);

@@ -200,7 +200,7 @@ DECLARE_STD_BUILTIN_FUNCTION(len, 1) {
 END_STD_BUILTIN_FUNCTION
 
 
-DECLARE_STD_BUILTIN_FUNCTION(ScalarProduct, 2) {
+DECLARE_STD_BUILTIN_FUNCTION(DotProduct, 2) {
   const Argument &arg1 = ARG(0);
   intrusive_ptr<LIST> l1 = runtimeEnv->evalArgAs<LIST>(arg1);
   const Argument &arg2 = ARG(1);
@@ -222,7 +222,7 @@ DECLARE_STD_BUILTIN_FUNCTION(ScalarProduct, 2) {
   } catch (const InterruptException &) {
     throw;
   } catch (const RuntimeException &) {
-    throw RuntimeException("Some elements have incompatible types for the scalar product", begin, end);
+    throw RuntimeException("DotProduct: some elements have incompatible types", begin, end);
   }
   return result;
 }

@@ -175,7 +175,7 @@ define ModularReduce(f, modulus)
   if IsZero(f) then return f; endif;
   C := [SymmRem(AsINT(c),modulus) | c in coefficients(f)];
   S := support(f);
-  return ScalarProduct(C,S);
+  return DotProduct(C,S);
 enddefine; -- ModularReduce
   
 
