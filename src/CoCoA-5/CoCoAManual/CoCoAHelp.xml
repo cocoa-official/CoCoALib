@@ -5326,13 +5326,13 @@ QQ
 DotProduct(L1: <type>LIST</type>, L2: <type>LIST</type>): <rtn>INT</rtn>, <rtn>RAT</rtn>, or <rtn>RINGELEM</rtn>
 </syntax>
 <description>
-This function returns the sum of the product of the components of <tt>L1</tt>
-and <tt>L2</tt>; requires <tt>len(L1) = len(L2)</tt>:
+This function returns the sum of the pairwise products of the components
+of <tt>L1</tt> and <tt>L2</tt>; it requires <tt>len(L1) = len(L2)</tt>:
 <par/>
   DotProduct(L1, L2) = sum([ L1[I]*L2[I] | I in 1..len(L1) ]).
 <par/>
-The function works whenever the product of the components of <tt>L1</tt> and <tt>L2</tt>
-are defined (see <ref>Algebraic Operators</ref>).
+The function works whenever the pairwise products of the components of
+<tt>L1</tt> and <tt>L2</tt> are defined (see <ref>Algebraic Operators</ref>).
 <example>
 /**/  DotProduct([1,2,3], [5,0,-1]);
 2
