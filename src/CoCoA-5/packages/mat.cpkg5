@@ -524,7 +524,7 @@ EndDefine; -- QR
 
 Define ProjAndCoeffs(V, Basis)
   If Basis = [] Then Return Record[proj:=V*0, coeffs:=[]]; EndIf;
-  Coeffs := [ScalarProduct(V,W)/ScalarProduct(W,W) | W In Basis];
+  Coeffs := [DotProduct(V,W)/DotProduct(W,W) | W In Basis];
   Proj := sum([Coeffs[i]*Basis[i] | i In 1..len(Basis)]);
   Return Record[proj:=Proj, coeffs:=Coeffs];
 EndDefine; -- ProjAndCoeffs

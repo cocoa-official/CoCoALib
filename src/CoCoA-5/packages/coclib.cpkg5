@@ -331,11 +331,6 @@ Define spaces(N)
   If N>0 Then Return sum(NewList(N," ")); Else Return ""; EndIf;
 EndDefine;
 
--- built-in
--- Define ScalarProduct(L1,L2)
---   Return sum([L1[I]*L2[I] | I In 1..min(len(L1),len(L2))]);
--- EndDefine;
-
 Define Map(...) Return error("Please use $misc.Map()"); EndDefine;
 
 Define eval(F, Point)
