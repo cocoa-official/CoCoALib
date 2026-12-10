@@ -26,7 +26,9 @@ jobs:
       - name: Install necessary packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgmp-dev libboost-dev libboost-filesystem-dev libboost-system-dev libreadline-dev gcc g++ make
+          sudo apt-get install -y --no-install-recommends \
+            libgmp-dev libboost-dev libboost-filesystem-dev \
+            libboost-system-dev libreadline-dev
 
       - name: Configure build
         run: ./configure
