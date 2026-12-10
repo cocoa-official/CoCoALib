@@ -33,9 +33,9 @@ jobs:
       - name: Configure build
         run: ./configure
 
-      - name: Compile and run tests
-        run: |
-          make -j"$(nproc)" check examples server
-          pushd src/CoCoA-5
-          make -j"$(nproc)" check wordlist
-          popd
+      - name: Build and test CoCoALib, examples, server
+        run: make -j"$(nproc)" check examples server
+
+      - name: Build and test CoCoA-5
+        working-directory: src/CoCoA-5
+        run: make -j"$(nproc)" check wordlist
