@@ -35,7 +35,7 @@ jobs:
 
       - name: Compile and run tests
         run: |
-          make -j4 check examples server
+          make -j"$(nproc)" check examples server
           pushd src/CoCoA-5
-          make -j4 check wordlist
+          make -j"$(nproc)" check wordlist
           popd
