@@ -2,26 +2,57 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Emit a warning if build + test takes longer than this (in seconds)
+  SLOW_BUILD_SECONDS: 600
 
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Install necessary packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgmp-dev libboost-dev libboost-filesystem-dev libboost-system-dev libreadline-dev gcc g++ make
+          sudo apt-get install -y --no-install-recommends \
+            libgmp-dev libboost-dev libboost-filesystem-dev \
+            libboost-system-dev libreadline-dev
+
+      - name: Record build start time
+        run: echo "START_TIME=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Configure build
         run: ./configure
 
-      - name: Compile and run tests
+      - name: Build and test CoCoALib, examples, server
+        run: make -j"$(nproc)" check examples server
+
+      - name: Build and test CoCoA-5
+        working-directory: src/CoCoA-5
+        run: make -j"$(nproc)" check wordlist
+
+      - name: Warn if build and test are slow
+        if: always() && env.START_TIME != ''
         run: |
-          make -j4 check examples server
-          pushd src/CoCoA-5
-          make -j4 check wordlist
-          popd
+          duration=$(( $(date +%s) - START_TIME ))
+          if [ "$duration" -gt "$SLOW_BUILD_SECONDS" ]; then
+            # Sadly, GitHub Actions does not (yet) support proper warnings as output states, so this is the best I got for now...
+            echo "::warning title=Slow CI::Build and test took ${duration}s (limit ${SLOW_BUILD_SECONDS}s)."
+          fi
+          echo "### ⏱️ Build and test took $((duration/60))m $((duration%60))s" >> "$GITHUB_STEP_SUMMARY"
