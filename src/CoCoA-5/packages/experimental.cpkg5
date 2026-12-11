@@ -70,8 +70,8 @@ Define CRTIdeal2(r1, I1, r2, I2)
   J := ideal(concat(gens(I1), gens(I2)));
   if not(IsOne(J)) then error("ideals must be comaximal"); endif;
   GR := GenRepr(one(RingOf(I1)), J);
-  i1 := ScalarProduct(gens(I1), first(GR, NumGens(I1)));
-  i2 := ScalarProduct(gens(I2), last(GR, NumGens(I2)));
+  i1 := DotProduct(gens(I1), first(GR, NumGens(I1)));
+  i2 := DotProduct(gens(I2), last(GR, NumGens(I2)));
   J :=intersection(I1,I2);
   return record[residue := NF(i2*r1 + i1*r2, J), modulus := J];
 EndDefine; -- CRTIdeal

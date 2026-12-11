@@ -99,7 +99,7 @@ EndDefine; -- IsRadical
 --   while  deg(mp)<>multiplicity(P/J) do
 -- //    println "not normal position";
 --     J := J + ideal(EvalUniPolyMod(product(SqFreeFactor(mp).factors), L, J));
---     L := ScalarProduct(RandomTuple(-c..c,NumIndets(P)), indets(P));
+--     L := DotProduct(RandomTuple(-c..c,NumIndets(P)), indets(P));
 --     if VerbosityLevel()>=20 then println fn,"trying ", L; endif;
 --     mp := MinPolyQuot(L, J, z);
 -- //    println (mp);
@@ -118,8 +118,8 @@ define IsPrimaryRatSol(I)
   FFR := NewFractionField(R);
   NewP ::= FFR[x[1..NumIndets(P)]];
   phi := PolyRingHom(P, NewP, TmpChainCanonicalHom(K,FFR), indets(NewP));
-  F := ScalarProduct(TmpChainCanonicalHom(R,NewP)(indets(R)),
-		     phi(QB));
+  F := DotProduct(TmpChainCanonicalHom(R,NewP)(indets(R)),
+		  phi(QB));
 --  println "F = ", F;
   coeffNF := coefficients(NR(F^2-F, phi(GB)));
   coeffNF := ideal([ num(c)/den(c) | c in coeffNF]);

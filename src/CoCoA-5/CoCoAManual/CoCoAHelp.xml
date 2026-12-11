@@ -3045,13 +3045,13 @@ replaced by the functions <ttref>CoefficientsWRT</ttref> and <ttref>CoeffListWRT
 /**/  Coeffs := coefficients(F);  Coeffs;  -- with one argument
 [3, -1, 5]
 /**/  phi := CoeffEmbeddingHom(RingOf(F));
-/**/  F = ScalarProduct(phi(Coeffs), support(F));
+/**/  F = DotProduct(phi(Coeffs), support(F));
 true
 
 /**/  Skeleton := [1, x, y, z, x^2, x*y, y^2, y*z, z^2];
 /**/  Coeffs := coefficients(F, Skeleton);  Coeffs;  -- with two arguments
 [0, 0, 0, 0, 0, -1, 5, 0, 0]
-/**/  ScalarProduct(phi(Coeffs), Skeleton);
+/**/  DotProduct(phi(Coeffs), Skeleton);
 -x*y +5*y^2
 
 /**/  L := CoefficientsWRT(F,[x,y,z]);  indent(L);  -- similar function
@@ -5237,7 +5237,7 @@ record[quotients := [x +y, 1], remainder := x +y +1]
 [x +y, 1]
 /**/  D.remainder;
 x +y + 1
-/**/  ScalarProduct(D.quotients, L) + D.remainder = F;
+/**/  DotProduct(D.quotients, L) + D.remainder = F;
 true
 
 /**/  R2 := NewFreeModule(R,2);
@@ -5316,6 +5316,41 @@ QQ
   <see>codomain</see>
   <see>Commands and Functions for RINGHOM</see>
   <see>Commands and Functions returning RINGHOM</see>
+</seealso>
+</command>
+<!-- ===  COMMAND  =============================================== -->
+<command>
+  <title>DotProduct</title>
+  <short_description>dot product</short_description>
+<syntax>
+DotProduct(L1: <type>LIST</type>, L2: <type>LIST</type>): <rtn>INT</rtn>, <rtn>RAT</rtn>, or <rtn>RINGELEM</rtn>
+</syntax>
+<description>
+This function returns the sum of the pairwise products of the components
+of <tt>L1</tt> and <tt>L2</tt>; it requires <tt>len(L1) = len(L2)</tt>:
+<par/>
+  DotProduct(L1, L2) = sum([ L1[I]*L2[I] | I in 1..len(L1) ]).
+<par/>
+The function works whenever the pairwise products of the components of
+<tt>L1</tt> and <tt>L2</tt> are defined (see <ref>Algebraic Operators</ref>).
+<example>
+/**/  DotProduct([1,2,3], [5,0,-1]);
+2
+
+/**/  use QQ[x,y,z];
+/**/  DotProduct([x,y,z], [5,0,-1]);
+5*x -z
+</example>
+</description>
+<keys>
+  <key>dot product</key>
+  <key>scalar product</key>
+  <key>scalarproduct</key>
+  <key>innerproduct</key>
+  <key>inner product</key>
+</keys>
+<seealso>
+  <see>Algebraic Operators</see>
 </seealso>
 </command>
 
@@ -7692,11 +7727,11 @@ NOTE: for a representation in terms of <tt>GBasis(I)</tt> call <tt>DivAlg(X, GBa
 /**/  I := ideal(x*y -2, x^2 -x*y);
 /**/  GenRepr(x -y, I);
 [(-1/2)*x +(1/2)*y, (1/2)*y]
-/**/  ScalarProduct(It, gens(I));
+/**/  DotProduct(It, gens(I));
 x -y
 /**/ ReducedGBasisRepr(x -y, I);
 [1, 0]
-/**/  ScalarProduct(It, ReducedGBasis(I));
+/**/  DotProduct(It, ReducedGBasis(I));
 x -y
 
 /**/  K := NewFractionField(NewPolyRing(QQ, "a"));
@@ -21196,31 +21231,14 @@ true
   <title>ScalarProduct</title>
   <short_description>scalar product</short_description>
 <syntax>
-ScalarProduct(L: <type>LIST</type>, M: <type>LIST</type>): <rtn>INT</rtn>, <rtn>RAT</rtn>, or <rtn>RINGELEM</rtn>
+ScalarProduct(L1: <type>LIST</type>, L2: <type>LIST</type>): <rtn>INT</rtn>, <rtn>RAT</rtn>, or <rtn>RINGELEM</rtn>
 </syntax>
 <description>
-This function returns the sum of the product of the components of <tt>L</tt>
-and <tt>M</tt>; precisely (len(L)=len(M)):
-<par/>
-  ScalarProduct(L, M) = sum([ L[I]*M[I] | I in 1..len(L) ]).
-<par/>
-The function works whenever the product of the components of <tt>L</tt> and <tt>M</tt>
-are defined (see <ref>Algebraic Operators</ref>).
-<example>
-/**/  ScalarProduct([1,2,3], [5,0,-1]);
-2
-
-/**/  use QQ[x,y,z];
-/**/  ScalarProduct([x,y,z], [5,0,-1]);
-5*x -z
-</example>
+This is an alternative name for <ref>DotProduct</ref>, retained for backward
+compatibility.
 </description>
-<keys>
-  <key>innerproduct</key>
-  <key>inner product</key>
-</keys>
 <seealso>
-  <see>Algebraic Operators</see>
+  <see>DotProduct</see>
 </seealso>
 </command>
 <!-- ===  COMMAND  =============================================== -->

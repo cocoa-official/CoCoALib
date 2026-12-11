@@ -148,7 +148,7 @@ Define StdBasis(I)
   h := last(indets(domain(phiNewP_P)));
   J := ideal([ InitialForm(f, h) | f in RGB ]);
   GR := [GenRepr(Inf, J) | Inf in gens(InI)];
-  return phiNewP_P([ScalarProduct(GR[i],RGB) | i in 1..len(GR)]);
+  return phiNewP_P([DotProduct(GR[i],RGB) | i in 1..len(GR)]);
 EndDefine;
 
 
