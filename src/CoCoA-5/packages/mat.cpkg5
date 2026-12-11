@@ -565,11 +565,14 @@ EndDefine; -- SimplifySquareFactors
 
 
 Define minors(M, N)
-  Minors_OldSyntax := "WARNING: minors(INT,MAT) is obsolescent, use minors(MAT, INT)";
   If type(M)=INT And type(N)=MAT Then
+  Minors_OldSyntax := "WARNING: minors(INT,MAT) is obsolescent, use minors(MAT, INT)";
     PrintLn Minors_OldSyntax;
-    X := M;  M := N;  N := X;
+    swap(ref M, ref N);
   EndIf;
+  if type(M) <> MAT or type(N) <> INT then
+    error("Require args of type: MAT, INT");
+  endif;
   Minors_ERR := "Matrix too small";
   If N>NumRows(M) Or N>NumCols(M) Then error(Minors_ERR); EndIf;
   Rows := subsets(1..NumRows(M), N);
