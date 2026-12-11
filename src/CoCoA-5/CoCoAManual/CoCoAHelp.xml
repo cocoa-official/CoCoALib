@@ -5321,7 +5321,7 @@ QQ
 <!-- ===  COMMAND  =============================================== -->
 <command>
   <title>DotProduct</title>
-  <short_description>scalar product</short_description>
+  <short_description>dot product</short_description>
 <syntax>
 DotProduct(L1: <type>LIST</type>, L2: <type>LIST</type>): <rtn>INT</rtn>, <rtn>RAT</rtn>, or <rtn>RINGELEM</rtn>
 </syntax>
@@ -5343,6 +5343,7 @@ The function works whenever the pairwise products of the components of
 </example>
 </description>
 <keys>
+  <key>dot product</key>
   <key>scalar product</key>
   <key>scalarproduct</key>
   <key>innerproduct</key>
@@ -21233,8 +21234,12 @@ true
 ScalarProduct(L1: <type>LIST</type>, L2: <type>LIST</type>): <rtn>INT</rtn>, <rtn>RAT</rtn>, or <rtn>RINGELEM</rtn>
 </syntax>
 <description>
-This is an alternative name for <ref>DotProduct</ref>.
+This is an alternative name for <ref>DotProduct</ref>, retained for backward
+compatibility.
 </description>
+<seealso>
+  <see>DotProduct</see>
+</seealso>
 </command>
 <!-- ===  COMMAND  =============================================== -->
 <command>
