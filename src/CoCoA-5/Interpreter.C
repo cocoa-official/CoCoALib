@@ -3926,6 +3926,7 @@ intrusive_ptr<Value> CartesianProductExpression::implEval(RuntimeEnvironment *ru
           current = new LIST();
           for (LIST::ContainerType::size_type a=0; a<previousSize; ++a) {
             for (LIST::ContainerType::size_type b=0; b<lSize; ++b) {
+              runtimeEnv->interpreter->checkForInterrupts(this);
               intrusive_ptr<LIST> cloned = intrusive_ptr_cast<LIST>(previous->getValue(a)->clone());
               cloned->appendValue(l->getValue(b));
               current->appendValue(cloned);
@@ -3946,6 +3947,7 @@ intrusive_ptr<Value> ExpSuchThatIdInExpAndExp::implEval(RuntimeEnvironment *runt
 	VariableSlot &varSlot = f->varSlots.front();
 	const int size = list->size();
 	for (int a=0; a<size; ++a) {
+		runtimeEnv->interpreter->checkForInterrupts(this);
 		intrusive_ptr<RightValue> sourceElem = list->getValue(a);
 		assert(sourceElem);
 		varSlot.value = sourceElem;
@@ -3965,6 +3967,7 @@ intrusive_ptr<Value> IdInExpSuchThatExp::implEval(RuntimeEnvironment *runtimeEnv
 	intrusive_ptr<LIST> result(new LIST());
 	const int size = list->size();
 	for (int a=0; a<size; ++a) {
+		runtimeEnv->interpreter->checkForInterrupts(this);
 		intrusive_ptr<RightValue> elem = list->getValue(a);
 		assert(elem);
 		varSlot.value = elem;
