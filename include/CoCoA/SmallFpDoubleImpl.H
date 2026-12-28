@@ -1,7 +1,7 @@
 #ifndef CoCoA_SmallFpDoubleImpl_H
 #define CoCoA_SmallFpDoubleImpl_H
 
-//   Copyright (c)  2005,2009,2011-2013  John Abbott, and Anna M. Bigatti
+//   Copyright (c)  2005,2009,2011-2013,2026  John Abbott, and Anna M. Bigatti
 
 //   This file is part of the source of CoCoALib, the CoCoA Library.
 //
@@ -86,7 +86,7 @@ namespace CoCoA
     static value_t ourCheckCtorArg(SmallPrime p);
     static value_t ourCalcResidueUPB(value_t p) noexcept;
     static long ourCalcIterLimit(value_t p) noexcept;
-    static constexpr long ourMaxInt() noexcept;
+    static constexpr value_t ourMaxSeqValue() noexcept; // Can repr all integers from 0 up to ourMaxSeqValue
   };  // end of class SmallFpDoubleImpl
 
 

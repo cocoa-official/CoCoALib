@@ -1,4 +1,4 @@
-//   Copyright (c)  2005,2009,2011-2013  John Abbott and Anna M. Bigatti
+//   Copyright (c)  2005,2009,2011-2013,2026  John Abbott and Anna M. Bigatti
 
 //   This file is part of the source of CoCoALib, the CoCoA Library.
 //
@@ -32,12 +32,13 @@ using std::numeric_limits;
 namespace CoCoA
 {
 
-  // MaxInt gives the largest integer N such that all integers from 1 to N
+  // ourMaxSeqValue gives the largest integer N such that all integers from 0 to N
   // N can be represented exactly using the type SmallFpDoubleImpl::value_t.
-  constexpr long SmallFpDoubleImpl::ourMaxInt() noexcept
+  // Repesented exactly implies that n and n-1 are distinct, and n = (n-1)+1.
+  constexpr SmallFpDoubleImpl::value_t SmallFpDoubleImpl::ourMaxSeqValue() noexcept
   {
-    constexpr double MAX = 2 / numeric_limits<value_t>::epsilon();
-    return static_cast<long>(MAX);
+    constexpr value_t MAX = 2 / numeric_limits<value_t>::epsilon();
+    return MAX;
   }
 
 
@@ -80,16 +81,15 @@ namespace CoCoA
   // These two inline fns are used only in the ctors.
   inline SmallFpDoubleImpl::value_t SmallFpDoubleImpl::ourCalcResidueUPB(value_t p) noexcept
   {
-    return p*(ourMaxInt()/p/2); // Largest (integer) multiple of p <= MaxInt/2.
+    return p*std::floor(ourMaxSeqValue()/p/2); // Largest (integer) multiple of p <= ourMaxSeqValue/2.
   }
 
   inline long SmallFpDoubleImpl::ourCalcIterLimit(value_t p) noexcept
   {
-return (ourMaxInt()/(p-1)/(p-1)/2); // Max no. of unreduced products you can sum without exceeding MaxInt/2.
-    // const long MaxIters = (ourMaxInt()/(p-1)/(p-1)/2); // Max no. of unreduced products you can sum without exceeding MaxInt/2.
-    // constexpr long MaxLong = numeric_limits<long>::max();
-    // if (MaxIters > MaxLong) return MaxLong; // JAA reckons this'll never happen.
-    // return static_cast<long>(MaxIters);
+    const value_t MaxIters = std::floor(ourMaxSeqValue()/(p-1)/(p-1)/2); // Max no. of unreduced products you can sum without exceeding ourMaxSeqValue/2.
+    constexpr long MaxLong = numeric_limits<long>::max();
+    if (MaxIters > MaxLong)  return MaxLong; // JAA reckons this'll never happen.
+    return static_cast<long>(MaxIters); // safe cast
   }
 
 
@@ -122,8 +122,8 @@ return (ourMaxInt()/(p-1)/(p-1)/2); // Max no. of unreduced products you can sum
 
   long SmallFpDoubleImpl::ourMaxModulus() noexcept(!CoCoA_DEBUG_MODE)
   {
-    const double SqrtMax2 = std::floor(sqrt(ourMaxInt()/2))-1;
-    const long ans = PrevPrime(static_cast<long>(SqrtMax2));
+    constexpr value_t SqrtHalfMax = std::floor(sqrt(ourMaxSeqValue()/2))-1;
+    const long ans = PrevPrime(static_cast<long>(SqrtHalfMax));
     CoCoA_ASSERT(ourCalcIterLimit(ans) > 0);
     return ans;
   }
