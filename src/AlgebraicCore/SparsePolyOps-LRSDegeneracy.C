@@ -122,13 +122,17 @@ namespace CoCoA
       {
         // Jump forward a "random number" of suitable primes
         SmallPrime p = *primeSeq;
-        for (int skip = RandomLong(1,10); skip > 0; --skip)  // GUESS suitable range (wider???)
+        const int SKIP = (p >= UPB) ? 1 : 10;
+        for (int skip = RandomLong(1,SKIP); skip > 0; --skip)  // GUESS suitable range (wider???)
         {
           while (p != 0)  { ++primeSeq; p = *primeSeq; if (p == 0 || LCf%p != 0)  break;}
         }
 
-        if (IsZero(p)) // upper prime bound has been reached
+        if (IsZero(p) || p > 2*UPB) // upper prime bound has been reached (or p is too big for SmallFpImpl)
+        {
+          VERBOSE(90) << "Exit early after " << i << " primes" << std::endl;
           break;
+        }
 
         // Next commented-out block was orig code, but call to the scaling
         // PolyAlgebraHom was too costly
