@@ -819,9 +819,14 @@ then
   HAVE_FROBBY=yes
   FROBBY_LIB_DIR=$(dirname "$FROBBY_LIB")
   FROBBY_LIB_DIR=$(cd "$FROBBY_LIB_DIR"; pwd)
-  FROBBY_INC_DIR="$(dirname "$FROBBY_LIB_DIR")/include"
   FROBBY_LIB="$FROBBY_LIB_DIR"/$(basename "$FROBBY_LIB")
   FROBBY_LIB_EXTN=$($SCRIPT_DIR/extn.sh "$FROBBY_LIB")
+  FROBBY_LIB_DIR_DIR=$(dirname "$FROBBY_LIB_DIR")
+  FROBBY_INC_DIR="$FROBBY_LIB_DIR_DIR/include"
+  if [ \! -f "$FROBBY_INC_DIR/frobby.h" ]
+  then
+      FROBBY_INC_DIR="$(dirname "$FROBBY_LIB_DIR_DIR")/include"
+  fi
   if [ $? -ne 0 ]
   then
     echo "$0: ERROR: frobby.h header file not found in $FROBBY_INC_DIR"  > /dev/stderr
