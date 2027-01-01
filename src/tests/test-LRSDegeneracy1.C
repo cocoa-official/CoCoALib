@@ -18,22 +18,42 @@ namespace CoCoA
   {
     SparsePolyRing P = NewPolyRing(RingZZ(), symbols("x")); // ZZ[x];
 
-    RingElem f = RingElem(P, "x^4+3*x^3+2*x^2-3*x+1");
+    const RingElem a = RingElem(P, "x-1");
+    const RingElem b = RingElem(P, "x+1");
+    CoCoA_ASSERT_ALWAYS(LRSDegeneracyOrder(a) == 0);
+    CoCoA_ASSERT_ALWAYS(!IsLRSDegenerate(a));
+    CoCoA_ASSERT_ALWAYS(LRSDegeneracyOrder(b) == 0);
+    CoCoA_ASSERT_ALWAYS(!IsLRSDegenerate(b));
+    CoCoA_ASSERT_ALWAYS(LRSDegeneracyOrder(a*b) == 2);
+    CoCoA_ASSERT_ALWAYS(IsLRSDegenerate(a*b));
+
+    const RingElem f = RingElem(P, "x^4+3*x^3+2*x^2-3*x+1");
     CoCoA_ASSERT_ALWAYS(LRSDegeneracyOrder(f) == 6);
+    CoCoA_ASSERT_ALWAYS(IsLRSDegenerate(f));
 
-    RingElem g = RingElem(P, "x^4+2*x^3+4*x^2+4*x+4");
+    const RingElem g = RingElem(P, "x^4+2*x^3+4*x^2+4*x+4");
     CoCoA_ASSERT_ALWAYS(LRSDegeneracyOrder(g) == 2);
+    CoCoA_ASSERT_ALWAYS(IsLRSDegenerate(g));
 
-    RingElem h = RingElem(P, "x^4+x^3-3*x^2+x+1");
+    const RingElem h = RingElem(P, "x^4+x^3-3*x^2+x+1");
     CoCoA_ASSERT_ALWAYS(LRSDegeneracyOrder(h) == 0);
+    CoCoA_ASSERT_ALWAYS(!IsLRSDegenerate(h));
 
-    RingElem j = RingElem(P, "(x-1)*(x+2)");
+    const RingElem j = RingElem(P, "(x+2)");
     CoCoA_ASSERT_ALWAYS(LRSDegeneracyOrder(j) == 0);
+    CoCoA_ASSERT_ALWAYS(!IsLRSDegenerate(j));
+    CoCoA_ASSERT_ALWAYS(LRSDegeneracyOrder(a*j) == 0);
+    CoCoA_ASSERT_ALWAYS(!IsLRSDegenerate(a*j));
+    CoCoA_ASSERT_ALWAYS(LRSDegeneracyOrder(b*j) == 0);
+    CoCoA_ASSERT_ALWAYS(!IsLRSDegenerate(b*j));
+    CoCoA_ASSERT_ALWAYS(LRSDegeneracyOrder(a*b*j) == 2);
+    CoCoA_ASSERT_ALWAYS(IsLRSDegenerate(a*b*j));
 
+    SparsePolyRing Pxy = NewPolyRing(RingZZ(), symbols("x,y")); // ZZ[x,y];
+    const RingElem m = RingElem(Pxy, "y^2+x+1");
+    // LRSDegeneracyOrder should recognize that m is not univariate
     try
     {
-      SparsePolyRing Pxy = NewPolyRing(RingZZ(), symbols("x,y")); // ZZ[x,y];
-      const RingElem m = RingElem(Pxy, "y^2+x+1");
       LRSDegeneracyOrder(m);
       CoCoA_ASSERT_ALWAYS(!"Non-univariate polynomials should throw in IsLRSDegenerate!");
     }
@@ -41,7 +61,18 @@ namespace CoCoA
     {
       if (err != ERR::ReqUnivariate) throw;
     }
-  }
+
+    // IsLRSDegenerate should recognize that m is not univariate
+    try
+    {
+      IsLRSDegenerate(m);
+      CoCoA_ASSERT_ALWAYS(!"Non-univariate polynomials should throw in IsLRSDegenerate!");
+    }
+    catch (const CoCoA::ErrorInfo &err)
+    {
+      if (err != ERR::ReqUnivariate) throw;
+    }
+}
 
   void program()
   {
