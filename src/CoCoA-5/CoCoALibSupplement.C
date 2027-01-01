@@ -966,7 +966,7 @@ namespace CoCoA {
     //   CoCoA_THROW_ERROR1(ERR::ArgTooBig);
     
 // ALMOST    return VectorLong(LRSDegeneracyOrders(f,VerificationLevel(Vlev)));
-    const vector<unsigned long> ords = LRSDegeneracyOrders(f, VerificationStrategy::DoNotVerify);
+    const vector<unsigned long> ords = LRSDegeneracyOrders(f, VerificationPolicy::Heuristic);
     vector<BigInt> ans(len(ords));
     for (long i=0; i < len(ords); ++i)
       ans[i] = BigInt(ords[i]);

@@ -31,22 +31,22 @@ namespace CoCoA
 {
 
   // Alternative approach to specifying a verification strategy
-  class VerificationStrategy
+  class VerificationPolicy
   {
   public:
-    enum choice { DoNotVerify, GuaranteedCorrect };
-    VerificationStrategy(choice vs) noexcept : myFlag(vs == GuaranteedCorrect) {};
-    friend bool IsGuaranteed(VerificationStrategy VS) noexcept { return (VS.myFlag == GuaranteedCorrect); };
-    static void SetGlobal(choice vs) noexcept { ourGlobalSetting = vs; };
-    static VerificationStrategy GetGlobal() noexcept { return ourGlobalSetting; };
+    enum policy { Heuristic, Guaranteed };
+    VerificationPolicy(policy p) noexcept : myFlag(p == Guaranteed) {};
+    friend bool IsGuaranteed(VerificationPolicy VS) noexcept { return (VS.myFlag == Guaranteed); };
+    static void SetGlobal(policy p) noexcept { ourGlobalVerificationPolicy = p; };
+    static VerificationPolicy GetGlobal() noexcept { return ourGlobalVerificationPolicy; };
   private: // data member
-    bool myFlag; // false <-> DoNotVerify, true <-> GuaranteedCorrect
+    bool myFlag; // false <-> Heuristic, true <-> Guaranteed
   private: // global setting
-    static choice ourGlobalSetting;
+    static policy ourGlobalVerificationPolicy;
   };
 
   // Checks for LRS-degeneracy of the given order
-  bool IsLRSDegenerateOrder(ConstRefRingElem f, const unsigned long n, VerificationStrategy s = VerificationStrategy::GetGlobal());
+  bool IsLRSDegenerateOrder(ConstRefRingElem f, const unsigned long n, VerificationPolicy VP = VerificationPolicy::GetGlobal());
 ///  bool IsLRSDegenerateOrder(ConstRefRingElem f, const unsigned long n, VerificationLevel VerLev);
 
   // Test whether LRS-degenerate; may be faster than LRSDegeneracyOrder.
@@ -54,7 +54,7 @@ namespace CoCoA
 
   // Find order of LRS-degeneracy: either least order, or all orders
   unsigned long LRSDegeneracyOrder(ConstRefRingElem f);
-  std::vector<unsigned long> LRSDegeneracyOrders(ConstRefRingElem f, VerificationStrategy s = VerificationStrategy::GetGlobal());
+  std::vector<unsigned long> LRSDegeneracyOrders(ConstRefRingElem f, VerificationPolicy VP = VerificationPolicy::GetGlobal());
 ///  std::vector<unsigned long> LRSDegeneracyOrders(ConstRefRingElem f, VerificationLevel VerLev); // recommend lev = 3
 
 

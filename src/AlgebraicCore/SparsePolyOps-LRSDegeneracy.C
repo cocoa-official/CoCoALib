@@ -50,7 +50,7 @@ using std::min;
 namespace CoCoA
 {
 
-  /*GLOBAL*/ VerificationStrategy::choice VerificationStrategy::ourGlobalSetting = {GuaranteedCorrect};
+  /*GLOBAL*/ VerificationPolicy::policy VerificationPolicy::ourGlobalVerificationPolicy = {Guaranteed};
 
   namespace // anonymous
   {
@@ -284,7 +284,7 @@ namespace CoCoA
      * if MULT != 0 then want to know if f is MULT-LRS-degenerate, so
      * check only orders which divide MULT -- if MULT is trivially excluded, we can return early.
      */
-    std::vector<unsigned long> LRSDegeneracyOrders_modular(RingElem f, unsigned long MULT, VerificationStrategy VS, FirstOrAll StopCriterion)
+    std::vector<unsigned long> LRSDegeneracyOrders_modular(RingElem f, unsigned long MULT, VerificationPolicy VP, FirstOrAll StopCriterion)
     {
       const char* const FnName = "LRSDegeneracyOrders_modular";
       VerboseLog VERBOSE(FnName);
@@ -293,7 +293,7 @@ namespace CoCoA
       f = LRSDegenerate_check_and_preprocess(f, context);
       vector<unsigned long> ListOfOrders;
       if (deg(f) < 2)  return ListOfOrders;
-      vector<RingElem> CommonFac; //  useful only if IsGuaranteed(VS)
+      vector<RingElem> CommonFac; //  useful only if IsGuaranteed(VP)
       const ring &P = owner(f);
       const ring& K = CoeffRing(P);
       const ring Kxy = NewPolyRing(K, NewSymbols(2));
@@ -345,7 +345,7 @@ namespace CoCoA
         CheckForInterrupt("LRSDegeneracyOrder_modular");
         if (!IsLRSDegenerateOrder_ModularCheck(f, k))  continue;
         VERBOSE(90) << "Candidate " << k << " passed modular check" << std::endl;
-        if (!IsGuaranteed(VS))  { ListOfOrders.push_back(k); continue; }
+        if (!IsGuaranteed(VP))  { ListOfOrders.push_back(k); continue; }
         RingElem R = resultant(fxy, power(x,k)-1, 0); // 0 is IndetIndex of x
         R /= fy;
         for (int i=0; i < len(CommonFac); ++i)
@@ -371,9 +371,9 @@ namespace CoCoA
   /**
    * Checks for LRS-degeneracy of the given order using the given verification level
    */
-  bool IsLRSDegenerateOrder(ConstRefRingElem f, const unsigned long k, VerificationStrategy VS)
+  bool IsLRSDegenerateOrder(ConstRefRingElem f, const unsigned long k, VerificationPolicy VP)
   {
-    const vector<unsigned long> L = LRSDegeneracyOrders_modular(f, k, VS, FirstOrAll::FindAll);
+    const vector<unsigned long> L = LRSDegeneracyOrders_modular(f, k, VP, FirstOrAll::FindAll);
     return (!L.empty() && k == L.back());
   }
 
@@ -392,7 +392,7 @@ namespace CoCoA
   // Smallest LRS-degeneracy order (or 0 if not LRS-degenerate)
   unsigned long LRSDegeneracyOrder(ConstRefRingElem f)
   {
-    const vector<unsigned long> orders = LRSDegeneracyOrders_modular(f, 0ul, VerificationStrategy::GuaranteedCorrect, FirstOrAll::JustFirst);
+    const vector<unsigned long> orders = LRSDegeneracyOrders_modular(f, 0ul, VerificationPolicy::Guaranteed, FirstOrAll::JustFirst);
     if (!orders.empty())  return orders[0];
     return 0;
   }
@@ -402,9 +402,9 @@ namespace CoCoA
   //   return LRSDegeneracyOrders_modular(f, 0ul, guaranteed(), FirstOrAll::FindAll);
   // }
 
-  std::vector<unsigned long> LRSDegeneracyOrders(ConstRefRingElem f, VerificationStrategy VS)
+  std::vector<unsigned long> LRSDegeneracyOrders(ConstRefRingElem f, VerificationPolicy VP)
   {
-    return LRSDegeneracyOrders_modular(f, 0ul, VS, FirstOrAll::FindAll);
+    return LRSDegeneracyOrders_modular(f, 0ul, VP, FirstOrAll::FindAll);
   }
 
 
