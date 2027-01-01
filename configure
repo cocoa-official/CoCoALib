@@ -203,8 +203,11 @@ do
     ( --with-libfrobby=* )
        FROBBY_LIB=`echo "$option" | cut -f 2- -d=` ;;
 
-    ( --with-libntl )
-       NTL_LIB="/usr/local/lib/libntl.a" ;; #BUG: HARDWIRED!
+    ( --with-libntl=~* )
+       NTL_LIB="$HOME`echo "$option" | cut -f 2- -d~`" ;;
+
+    ( --with-libntl=* )
+       NTL_LIB=`echo "$option" | cut -f 2- -d=` ;;
 
     ( --with-libgsl=~* )
        GSL_LIB="$HOME`echo "$option" | cut -f 2- -d~`" ;;
