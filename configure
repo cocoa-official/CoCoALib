@@ -1052,22 +1052,22 @@ CXXFLAGS="$CXXFLAGS  $CXXFLAGS_FOR_NORMALIZ"
 # external library NTL
 ##################################################################
 
-# ***PRELIMINARY***  allows only NTL_LIB = /usr/local/lib/libntl.a
-if [ -z "$NTL_LIB" ]
+if [ -n "$NTL_LIB" ]
 then
-    HAVE_NTL=no
+  if [ \! -f "$NTL_LIB" -o \! -r "$NTL_LIB" ]
+  then
+	  echo "$0: ERROR: Specified NTL library is not readable file \"$NTL_LIB\"" >/dev/stderr
+	  exit 1
+  fi
+
+  HAVE_NTL=yes
+  NTL_LIB_DIR=$(dirname "$NTL_LIB")
+  NTL_INC_DIR=$(dirname "$NTL_LIB_DIR")/include
+  # Make symbolic links in  $EXTLIB_DIR/lib  and  $EXTLIB_DIR/include
+  /bin/ln -s "$NTL_LIB"      "$EXTLIB_DIR/lib/libntl-symlink.a"
+  /bin/ln -s "$NTL_INC_DIR"  "$EXTLIB_DIR/include/libntl"
 else
-    if [ \! -f "$NTL_LIB" -o \! -r "$NTL_LIB" ]
-    then
-	echo "$0: ERROR: Specified NTL library is not readable file \"$NTL_LIB\"" >/dev/stderr
-	exit 1
-    fi
-    HAVE_NTL=yes
-    NTL_LIB_DIR=$(dirname "$NTL_LIB")
-    NTL_INC_DIR=$(dirname "$NTL_LIB_DIR")/include
-    # Make symbolic links in  $EXTLIB_DIR/lib  and  $EXTLIB_DIR/include
-    /bin/ln -s "$NTL_LIB"      "$EXTLIB_DIR/lib/libntl-symlink.a"
-    /bin/ln -s "$NTL_INC_DIR"  "$EXTLIB_DIR/include/libntl"
+  HAVE_NTL=no
 fi
 
 
