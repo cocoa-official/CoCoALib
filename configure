@@ -902,7 +902,12 @@ then
   then
     GSL_INC_DIR="`dirname \"$GSL_LIB_DIR\"`/gsl"
   else
-    GSL_INC_DIR="`dirname \"$GSL_LIB_DIR\"`/include/gsl"
+    GSL_LIB_DIR_DIR=$(dirname "$GSL_LIB_DIR")
+    GSL_INC_DIR="$GSL_LIB_DIR_DIR/include/gsl"
+    if [ \! -d "$GSL_INC_DIR" ]
+    then
+      GSL_INC_DIR="$(dirname "$GSL_LIB_DIR_DIR")/include/gsl"
+    fi
   fi
   if [ \! -d "$GSL_INC_DIR" ]
   then
