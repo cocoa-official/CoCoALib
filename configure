@@ -1075,7 +1075,7 @@ then
   fi
   # Make symbolic links in  $EXTLIB_DIR/lib  and  $EXTLIB_DIR/include
   /bin/ln -s "$NTL_LIB"      "$EXTLIB_DIR/lib/libntl-symlink.a"
-  /bin/ln -s "$NTL_INC_DIR"  "$EXTLIB_DIR/include/libntl"
+  /bin/ln -s "$NTL_INC_DIR"  "$EXTLIB_DIR/include/NTL"
 else
   HAVE_NTL=no
 fi
