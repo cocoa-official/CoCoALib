@@ -1062,7 +1062,17 @@ then
 
   HAVE_NTL=yes
   NTL_LIB_DIR=$(dirname "$NTL_LIB")
-  NTL_INC_DIR=$(dirname "$NTL_LIB_DIR")/include
+  NTL_LIB_DIR_DIR=$(dirname "$NTL_LIB_DIR")
+  NTL_INC_DIR=$NTL_LIB_DIR_DIR/include/NTL
+  if [ \! -d "$NTL_INC_DIR" -o \! -r "$NTL_INC_DIR" ]
+  then
+    NTL_INC_DIR=$(dirname "$NTL_LIB_DIR_DIR")/include/NTL
+    if [ \! -d "$NTL_INC_DIR" -o \! -r "$NTL_INC_DIR" ]
+    then
+      echo "$0: ERROR: NTL headers not found in \"$NTL_INC_DIR\"" >/dev/stderr
+      exit 1
+    fi
+  fi
   # Make symbolic links in  $EXTLIB_DIR/lib  and  $EXTLIB_DIR/include
   /bin/ln -s "$NTL_LIB"      "$EXTLIB_DIR/lib/libntl-symlink.a"
   /bin/ln -s "$NTL_INC_DIR"  "$EXTLIB_DIR/include/libntl"
