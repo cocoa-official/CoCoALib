@@ -979,7 +979,8 @@ else
   NORMALIZ_LIB_DIR=$(cd "$NORMALIZ_LIB_DIR"; pwd)
   # Absolute paths for LIB and INC_DIR:
   NORMALIZ_LIB="$NORMALIZ_LIB_DIR"/"$NORMALIZ_LIB_NAME"
-  NORMALIZ_INC_DIR="$(dirname "$NORMALIZ_LIB_DIR")/include/libnormaliz"
+  NORMALIZ_LIB_DIR_DIR=$(dirname "$NORMALIZ_LIB_DIR")
+  NORMALIZ_INC_DIR="$NORMALIZ_LIB_DIR_DIR/include/libnormaliz"
   # if [ $(basename "$NORMALIZ_LIB_DIR") = ".libs" ]
   # then
   #     # uninstalled
@@ -995,10 +996,14 @@ else
 #???  if [ $(basename "$NORMALIZ_LIB_DIR") != "lib" ]
   if ! [ -f "$NORMALIZ_INC_DIR/libnormaliz.h" ]
   then
+    NORMALIZ_INC_DIR="$(dirname "$NORMALIZ_LIB_DIR_DIR")/include/libnormaliz"
+    if ! [ -f "$NORMALIZ_INC_DIR/libnormaliz.h" ]
+    then
       echo "$0: Please specify a properly installed version of libnormaliz"        > /dev/stderr
       echo "$0: Did not find expected header file $NORMALIZ_INC_DIR/libnormaliz.h" > /dev/stderr
 #??      echo "$0: Path given was NORMALIZ_LIB_DIR = $NORMALIZ_LIB_DIR"               > /dev/stderr
       exit 1
+    fi
   fi
 
   if [ "$HAVE_GMPXX" = "no" ]
