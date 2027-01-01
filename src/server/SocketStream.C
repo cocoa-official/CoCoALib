@@ -126,6 +126,7 @@ namespace CoCoA
         CoCoA_THROW_ERROR("accept failed (how can this happen?)", "SocketStreambuf ctor for server end");
 #if defined (_WIN32) || defined (_WIN64)
       #pragma message("Windows does not support forking -- server will compile, but not work properly.")
+      GlobalErrput() << "--Windows does not support forking -- server does not work properly." << std::endl;
 #else
       if (fork() == 0) break; // ctor succeeds only in the child
 #endif
