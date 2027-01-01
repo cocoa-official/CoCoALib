@@ -656,6 +656,10 @@ case "$GMP_LIB" in
 esac
 GMPXX_LIB=$(dirname "$GMP_LIB")/libgmpxx.$GMP_LIB_EXTN
 GMPXX_H="$GMP_INC_DIR/gmpxx.h"
+if ! [ -f "$GMPXX_H" ]
+then
+  GMPXX_H=$(dirname "$GMP_INC_DIR")/gmpxx.h
+fi
 if [ -f "$GMPXX_LIB" ] && [ -r "$GMPXX_LIB" ] && [ -f "$GMPXX_H" ] && [ -r "$GMPXX_H" ]
 then
     HAVE_GMPXX=yes
