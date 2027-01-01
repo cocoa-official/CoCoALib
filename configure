@@ -763,7 +763,13 @@ then
     exit 1
   fi
   # Check that the name is sane (need special handling for Microsoft)
-  BAD_BASENAME=no; [ "`basename \"$CDD_LIB\" .a`" = "libcddgmp" ] || [ "`basename \"$CDD_LIB\" .dll.a`" = "libcddgmp" ] || BAD_BASENAME=yes
+  CDD_BASENAME=$(basename "$CDD_LIB")
+  case "$CDD_BASENAME" in
+    libcddgmp.a|libcddgmp.dll.a|libcddgmp.so|libcddgmp.so.*|libcddgmp.dylib|libcddgmp.dll)
+      BAD_BASENAME=no ;;
+    *)
+      BAD_BASENAME=yes ;;
+  esac
   if [ "$BAD_BASENAME" = "yes" ]
   then
       echo "$0: ERROR: Specified CDD library should have basename 'libcddgmp'"   > /dev/stderr
@@ -777,10 +783,15 @@ then
   CDD_LIB_DIR=$(cd "$CDD_LIB_DIR"; pwd)
   # Absolute paths for LIB and INC_DIR:
   CDD_LIB="$CDD_LIB_DIR/$CDD_LIB_NAME"
-  CDD_INC_DIR="$(dirname "$CDD_LIB_DIR")/include"
-  if [ -d "$CDD_INC_DIR/cddlib" ]
+  CDD_LIB_DIR_DIR=$(dirname "$CDD_LIB_DIR")
+  CDD_INC_DIR="$CDD_LIB_DIR_DIR/include/cddlib"
+  if [ \! -f "$CDD_INC_DIR/cdd.h" ]
   then
-      CDD_INC_DIR="$CDD_INC_DIR/cddlib"
+      CDD_INC_DIR="$(dirname "$CDD_LIB_DIR_DIR")/include/cddlib"
+  fi
+  if [ \! -f "$CDD_INC_DIR/cdd.h" ] && [ -f "$CDD_LIB_DIR_DIR/include/cdd.h" ]
+  then
+      CDD_INC_DIR="$CDD_LIB_DIR_DIR/include"
   fi
   if [ \! -d "$CDD_INC_DIR" -o \! -f "$CDD_INC_DIR/cdd.h" ]
   then
