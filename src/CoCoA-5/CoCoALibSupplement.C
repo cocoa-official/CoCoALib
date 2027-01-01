@@ -958,15 +958,15 @@ namespace CoCoA {
   }
 
   
-  std::vector<BigInt> LRSDegeneracyOrdersUnchecked_forC5(ConstRefRingElem f, const BigInt& VerifLevel)
+  std::vector<BigInt> LRSDegeneracyOrdersUnchecked_forC5(ConstRefRingElem f/*, const BigInt& VerifLevel*/)
   {
-    long Vlev;
-    if (VerifLevel < 1)  CoCoA_THROW_ERROR2(ERR::BadArg, "arg2: VerifLevel must be >= 1");
-    if (!IsConvertible(Vlev, VerifLevel))
-      CoCoA_THROW_ERROR1(ERR::ArgTooBig);
+    // long Vlev;
+    // if (VerifLevel < 1)  CoCoA_THROW_ERROR2(ERR::BadArg, "arg2: VerifLevel must be >= 1");
+    // if (!IsConvertible(Vlev, VerifLevel))
+    //   CoCoA_THROW_ERROR1(ERR::ArgTooBig);
     
 // ALMOST    return VectorLong(LRSDegeneracyOrders(f,VerificationLevel(Vlev)));
-    const vector<unsigned long> ords = LRSDegeneracyOrders(f, VerificationLevel(Vlev));
+    const vector<unsigned long> ords = LRSDegeneracyOrders(f, VerificationPolicy::Heuristic);
     vector<BigInt> ans(len(ords));
     for (long i=0; i < len(ords); ++i)
       ans[i] = BigInt(ords[i]);

@@ -160,7 +160,7 @@ namespace CoCoA
   BigInt CyclotomicTest_forC5(ConstRefRingElem f);
   BigInt LRSDegeneracyOrder_forC5(ConstRefRingElem f);
   std::vector<BigInt> LRSDegeneracyOrders_forC5(ConstRefRingElem f);
-  std::vector<BigInt> LRSDegeneracyOrdersUnchecked_forC5(ConstRefRingElem f, const BigInt& VerifLevel);
+  std::vector<BigInt> LRSDegeneracyOrdersUnchecked_forC5(ConstRefRingElem f/*, const BigInt& VerifLevel*/);
   bool IsLRSDegenerate_forC5(ConstRefRingElem f);
   bool IsLRSDegenerateOrder_forC5(ConstRefRingElem f, const BigInt& N);
   BigInt MoebiusFn_forC5(const BigInt &N);

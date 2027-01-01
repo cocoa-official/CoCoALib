@@ -50,6 +50,8 @@ using std::min;
 namespace CoCoA
 {
 
+  /*GLOBAL*/ VerificationPolicy::policy VerificationPolicy::ourGlobalVerificationPolicy = {Guaranteed};
+
   namespace // anonymous
   {
 
@@ -98,33 +100,39 @@ namespace CoCoA
      * to be checked for proving its LRS-degeneracy.
      * For private use.  Hence, no arg checking.
      */
-    bool IsLRSDegenerateOrder_ModularCheck(ConstRefRingElem f, const unsigned long n, const long NumPrimesToTry)
+    bool IsLRSDegenerateOrder_ModularCheck(ConstRefRingElem f, const unsigned long n/*, const long NumPrimesToTry*/)
     {
       // ASSUME: f univariate, sqfree, f(0) non-zero, deg(f) >= 2, coeffs integer
       CoCoA_ASSERT(n > 2);
       const char* const FnName = "IsLRSDegenerateOrder_ModularCheck";
       VerboseLog VERBOSE(FnName);
 
-      const unsigned long degf = deg(f); // **ASSUME**  8*degf^2 fits into long
+      const unsigned long degf = deg(f); // **ASSUME**  8*degf^2 fits into long -- really want (8*degf^2)^2 fits into long
       const BigInt LCf = ConvertTo<BigInt>(LC(f));
 
       const unsigned long gcdBound = n/2;
 
       static const auto X = NewSymbols(1); // do this once to avoid "burning through" lots of anon symbs
 
-      const unsigned long PrimeLWB = std::max(8*degf*degf, 64*n);
+      const unsigned long UPB = static_cast<unsigned long>(SmallFpImpl::ourMaxModulus()/2);
+      const unsigned long PrimeLWB = std::min(UPB, std::max(8*degf*degf, 64*n));
       PrimeSeq1ModN primeSeq(n);  while (*primeSeq < PrimeLWB)  { ++primeSeq; } // skip past "very small primes"
-      for (long i = 0; i < NumPrimesToTry; ++i)
+      const int NumPrimesToTry = 3 + (PrimeLWB == UPB);
+      for (int i = 0; i < NumPrimesToTry; ++i)
       {
         // Jump forward a "random number" of suitable primes
         SmallPrime p = *primeSeq;
-        for (int skip = RandomLong(1,10); skip > 0; --skip)  // GUESS suitable range (wider???)
+        const int SKIP = (p >= UPB) ? 1 : 10;
+        for (int skip = RandomLong(1,SKIP); skip > 0; --skip)  // GUESS suitable range (wider???)
         {
           while (p != 0)  { ++primeSeq; p = *primeSeq; if (p == 0 || LCf%p != 0)  break;}
         }
 
-        if (IsZero(p)) // upper prime bound has been reached
+        if (IsZero(p) || p > 2*UPB) // upper prime bound has been reached (or p is too big for SmallFpImpl)
+        {
+          VERBOSE(90) << "Exit early after " << i << " primes" << std::endl;
           break;
+        }
 
         // Next commented-out block was orig code, but call to the scaling
         // PolyAlgebraHom was too costly
@@ -276,7 +284,7 @@ namespace CoCoA
      * if MULT != 0 then want to know if f is MULT-LRS-degenerate, so
      * check only orders which divide MULT -- if MULT is trivially excluded, we can return early.
      */
-    std::vector<unsigned long> LRSDegeneracyOrders_modular(RingElem f, unsigned long MULT, VerificationLevel VerifLev, FirstOrAll StopCriterion)
+    std::vector<unsigned long> LRSDegeneracyOrders_modular(RingElem f, unsigned long MULT, VerificationPolicy VP, FirstOrAll StopCriterion)
     {
       const char* const FnName = "LRSDegeneracyOrders_modular";
       VerboseLog VERBOSE(FnName);
@@ -285,7 +293,7 @@ namespace CoCoA
       f = LRSDegenerate_check_and_preprocess(f, context);
       vector<unsigned long> ListOfOrders;
       if (deg(f) < 2)  return ListOfOrders;
-      vector<RingElem> CommonFac; //  useful only if IsGuaranteed(VerifLev)
+      vector<RingElem> CommonFac; //  useful only if IsGuaranteed(VP)
       const ring &P = owner(f);
       const ring& K = CoeffRing(P);
       const ring Kxy = NewPolyRing(K, NewSymbols(2));
@@ -327,7 +335,7 @@ namespace CoCoA
           return ListOfOrders; // empty or just [2]; either way indicates that f is not MULT-LRS-degenerate
       }
       // Do modular check with order MULT; might be "obviously not" MULT-LRS-degenerate
-      if (MULT != 0 && !IsLRSDegenerateOrder_ModularCheck(f, MULT, 3/*VerifLev*/))
+      if (MULT != 0 && !IsLRSDegenerateOrder_ModularCheck(f, MULT))
         return ListOfOrders; // surely does not contain MULT
       VERBOSE(80) << "How many k to try? " << len(KToTry) << std::endl;
       if (!KToTry.empty())  VERBOSE(80) << "   Largest k is " << KToTry.back() << std::endl;
@@ -335,9 +343,9 @@ namespace CoCoA
       {
 //CONJECTURE//if(EulerTotient(k)>degf)continue;
         CheckForInterrupt("LRSDegeneracyOrder_modular");
-        if (!IsLRSDegenerateOrder_ModularCheck(f, k, 3/*VerifLev*/))  continue;
+        if (!IsLRSDegenerateOrder_ModularCheck(f, k))  continue;
         VERBOSE(90) << "Candidate " << k << " passed modular check" << std::endl;
-        if (!IsGuaranteed(VerifLev))  { ListOfOrders.push_back(k); continue; }
+        if (!IsGuaranteed(VP))  { ListOfOrders.push_back(k); continue; }
         RingElem R = resultant(fxy, power(x,k)-1, 0); // 0 is IndetIndex of x
         R /= fy;
         for (int i=0; i < len(CommonFac); ++i)
@@ -363,20 +371,20 @@ namespace CoCoA
   /**
    * Checks for LRS-degeneracy of the given order using the given verification level
    */
-  bool IsLRSDegenerateOrder(RingElem f, const unsigned long k, VerificationLevel VerifLev)
+  bool IsLRSDegenerateOrder(ConstRefRingElem f, const unsigned long k, VerificationPolicy VP)
   {
-    const vector<unsigned long> L = LRSDegeneracyOrders_modular(f, k, VerifLev, FirstOrAll::FindAll);
+    const vector<unsigned long> L = LRSDegeneracyOrders_modular(f, k, VP, FirstOrAll::FindAll);
     return (!L.empty() && k == L.back());
   }
 
 
-  /**
-   * Checks for LRS-degeneracy of the given order
-   */
-  bool IsLRSDegenerateOrder(ConstRefRingElem f, const unsigned long n)
-  {
-    return IsLRSDegenerateOrder(f, n, guaranteed());
-  }
+  // /**
+  //  * Checks for LRS-degeneracy of the given order
+  //  */
+  // bool IsLRSDegenerateOrder(ConstRefRingElem f, const unsigned long n)
+  // {
+  //   return IsLRSDegenerateOrder(f, n, guaranteed());
+  // }
 
 
 
@@ -384,37 +392,36 @@ namespace CoCoA
   // Smallest LRS-degeneracy order (or 0 if not LRS-degenerate)
   unsigned long LRSDegeneracyOrder(ConstRefRingElem f)
   {
-    const vector<unsigned long> orders = LRSDegeneracyOrders_modular(f, 0ul, guaranteed(), FirstOrAll::JustFirst);
+    const vector<unsigned long> orders = LRSDegeneracyOrders_modular(f, 0ul, VerificationPolicy::Guaranteed, FirstOrAll::JustFirst);
     if (!orders.empty())  return orders[0];
     return 0;
   }
 
-  std::vector<unsigned long> LRSDegeneracyOrders(ConstRefRingElem f)
+  // std::vector<unsigned long> LRSDegeneracyOrders(ConstRefRingElem f)
+  // {
+  //   return LRSDegeneracyOrders_modular(f, 0ul, guaranteed(), FirstOrAll::FindAll);
+  // }
+
+  std::vector<unsigned long> LRSDegeneracyOrders(ConstRefRingElem f, VerificationPolicy VP)
   {
-    return LRSDegeneracyOrders_modular(f, 0ul, guaranteed(), FirstOrAll::FindAll);
+    return LRSDegeneracyOrders_modular(f, 0ul, VP, FirstOrAll::FindAll);
   }
 
-  std::vector<unsigned long> LRSDegeneracyOrders(ConstRefRingElem f, VerificationLevel VerLev)
-  {
-    return LRSDegeneracyOrders_modular(f, 0ul, VerLev, FirstOrAll::FindAll);
-  }
 
-
-  bool IsLRSDegenerate(RingElem f)
+  bool IsLRSDegenerate(ConstRefRingElem f)
   {
-    f = LRSDegenerate_check_and_preprocess(f, CoCoA_ERROR_CONTEXT);
+    const RingElem g = LRSDegenerate_check_and_preprocess(f, CoCoA_ERROR_CONTEXT);
     // We do a quick check for cyclo factors before trying general method.
-    const auto facs = CyclotomicFactors(f);
+    const auto facs = CyclotomicFactors(g);
     if (!facs.myFactors().empty())
     {
-      // Definitely LRS-degenerate unless the only cyclo factor is x-1
-      // That's what we're checking for here... terribly long-winded!!
+      // Definitely LRS-degenerate if has more than one cyclo factor or
+      // the sole cyclo factor has deg > 1
       if (len(facs.myFactors()) > 1 ||
-          deg(facs.myFactors()[0]) > 1 ||
-          IsOne(ConstantCoeff(facs.myFactors()[0])))
+          deg(facs.myFactors()[0]) > 1)
         return true;
     }
-    return (LRSDegeneracyOrder(f) != 0);
+    return (LRSDegeneracyOrder(g) != 0);
   }
 
 }
