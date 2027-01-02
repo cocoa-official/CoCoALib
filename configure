@@ -292,6 +292,8 @@ do
        echo -e "\t\t\t[default is no libmathsat]"
        echo -e "  --with-libnormaliz=ARG\tspecify location of the file libnormaliz.a"
        echo -e "\t\t\t[default is no libnormaliz]"
+       echo -e "  --with-libntl=ARG\tspecify location of the file libntl.a"
+       echo -e "\t\t\t[default is no libntl]"
 
        echo -e "\nCoCoA-5: (options relevant only when compiling CoCoA-5)"
        echo -e "  --with-boost-hdr-dir=ARG\tspecify location of the BOOST header files (without the trailing /boost)"
