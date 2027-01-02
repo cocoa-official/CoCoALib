@@ -203,8 +203,11 @@ do
     ( --with-libfrobby=* )
        FROBBY_LIB=`echo "$option" | cut -f 2- -d=` ;;
 
-    ( --with-libntl )
-       NTL_LIB="/usr/local/lib/libntl.a" ;; #BUG: HARDWIRED!
+    ( --with-libntl=~* )
+       NTL_LIB="$HOME`echo "$option" | cut -f 2- -d~`" ;;
+
+    ( --with-libntl=* )
+       NTL_LIB=`echo "$option" | cut -f 2- -d=` ;;
 
     ( --with-libgsl=~* )
        GSL_LIB="$HOME`echo "$option" | cut -f 2- -d~`" ;;
@@ -289,6 +292,8 @@ do
        echo -e "\t\t\t[default is no libmathsat]"
        echo -e "  --with-libnormaliz=ARG\tspecify location of the file libnormaliz.a"
        echo -e "\t\t\t[default is no libnormaliz]"
+       echo -e "  --with-libntl=ARG\tspecify location of the file libntl.a"
+       echo -e "\t\t\t[default is no libntl]"
 
        echo -e "\nCoCoA-5: (options relevant only when compiling CoCoA-5)"
        echo -e "  --with-boost-hdr-dir=ARG\tspecify location of the BOOST header files (without the trailing /boost)"
@@ -1049,22 +1054,32 @@ CXXFLAGS="$CXXFLAGS  $CXXFLAGS_FOR_NORMALIZ"
 # external library NTL
 ##################################################################
 
-# ***PRELIMINARY***  allows only NTL_LIB = /usr/local/lib/libntl.a
-if [ -z "$NTL_LIB" ]
+if [ -n "$NTL_LIB" ]
 then
-    HAVE_NTL=no
-else
-    if [ \! -f "$NTL_LIB" -o \! -r "$NTL_LIB" ]
+  if [ \! -f "$NTL_LIB" -o \! -r "$NTL_LIB" ]
+  then
+	  echo "$0: ERROR: Specified NTL library is not readable file \"$NTL_LIB\"" >/dev/stderr
+	  exit 1
+  fi
+
+  HAVE_NTL=yes
+  NTL_LIB_DIR=$(dirname "$NTL_LIB")
+  NTL_LIB_DIR_DIR=$(dirname "$NTL_LIB_DIR")
+  NTL_INC_DIR=$NTL_LIB_DIR_DIR/include/NTL
+  if [ \! -d "$NTL_INC_DIR" -o \! -r "$NTL_INC_DIR" ]
+  then
+    NTL_INC_DIR=$(dirname "$NTL_LIB_DIR_DIR")/include/NTL
+    if [ \! -d "$NTL_INC_DIR" -o \! -r "$NTL_INC_DIR" ]
     then
-	echo "$0: ERROR: Specified NTL library is not readable file \"$NTL_LIB\"" >/dev/stderr
-	exit 1
+      echo "$0: ERROR: NTL headers not found in \"$NTL_INC_DIR\"" >/dev/stderr
+      exit 1
     fi
-    HAVE_NTL=yes
-    NTL_LIB_DIR=$(dirname "$NTL_LIB")
-    NTL_INC_DIR=$(dirname "$NTL_LIB_DIR")/include
-    # Make symbolic links in  $EXTLIB_DIR/lib  and  $EXTLIB_DIR/include
-    /bin/ln -s "$NTL_LIB"      "$EXTLIB_DIR/lib/libntl-symlink.a"
-    /bin/ln -s "$NTL_INC_DIR"  "$EXTLIB_DIR/include/libntl"
+  fi
+  # Make symbolic links in  $EXTLIB_DIR/lib  and  $EXTLIB_DIR/include
+  /bin/ln -s "$NTL_LIB"      "$EXTLIB_DIR/lib/libntl-symlink.a"
+  /bin/ln -s "$NTL_INC_DIR"  "$EXTLIB_DIR/include/NTL"
+else
+  HAVE_NTL=no
 fi
 
 
