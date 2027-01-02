@@ -21971,6 +21971,30 @@ ideal(2*x^2 +2*y^2,  2*x*y^2 -2*y^3)
 </command>
 <!-- ===  COMMAND  =============================================== -->
 <command>
+  <title>SolveLinearUnivariate</title>
+  <short_description>solve a linear univariate polynomial</short_description>
+<syntax>
+SolveLinearUnivariate(F: <type>RINGELEM</type>): <rtn>RINGELEM</rtn>
+</syntax>
+<description>
+This function returns the root of the nonzero, degree-1 univariate polynomial
+<tt>F</tt>, namely <tt>-ConstantCoeff(F)/LC(F)</tt>.  The result belongs to
+the coefficient ring of <tt>F</tt>, so division by the leading coefficient
+must be defined there.
+<example>
+/**/  use QQ[x];
+/**/  SolveLinearUnivariate(2*x-3);
+3/2
+</example>
+</description>
+<seealso>
+  <see>ConstantCoeff</see>
+  <see>LC</see>
+  <see>UnivariateIndetIndex</see>
+</seealso>
+</command>
+<!-- ===  COMMAND  =============================================== -->
+<command>
   <title>sort</title>
   <short_description>sort a list</short_description>
 <syntax>

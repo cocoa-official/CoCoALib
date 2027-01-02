@@ -93,7 +93,7 @@ namespace CoCoA
   std::ostream& operator<<(std::ostream& out, const CoeffPP& term);
 
   RingElem ConstantCoeff(ConstRefRingElem f);
-  RingElem SolveLinearUnivariate(ConstRefRingElem f);
+  RingElem SolveLinearUnivariate(ConstRefRingElem f); ///< root of a degree-1 univariate polynomial
 
   RingElem ContentWRT(ConstRefRingElem f, const std::vector<long>& indets);
   RingElem ContentWRT(ConstRefRingElem f, ConstRefRingElem x);
