@@ -56,9 +56,9 @@ do
   if [ -d "$dir" ]
   then
       # BUG? check also that the files are readable???
+    if [ -f "$dir/libgmp.dll.a" ];  then echo "$dir/libgmp.dll.a"  >> "$LIBGMPPATHS"; COUNTER=$((1 + COUNTER)); continue; fi
     if [ -f "$dir/libgmp.a" ];      then echo "$dir/libgmp.a"  >> "$LIBGMPPATHS";     COUNTER=$((1 + COUNTER)); continue; fi
     if [ -f "$dir/libgmp.so" ];     then echo "$dir/libgmp.so" >> "$LIBGMPPATHS";     COUNTER=$((1 + COUNTER)); continue; fi
-    if [ -f "$dir/libgmp.dll.a" ];  then echo "$dir/libgmp.dll.a"  >> "$LIBGMPPATHS"; COUNTER=$((1 + COUNTER)); continue; fi
   fi
 done
 
