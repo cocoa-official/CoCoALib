@@ -66,8 +66,8 @@ int main()
 EOF
 
 
-echo "$CXX $CXXFLAGS  -I \"$FROBBY_INC_DIR\"  FrobbyVersion.C  \"$FROBBY_LIB\"  \"$GMP_LIB\"  \"$GMPXX_LIB\"   -o FrobbyVersion"  > LogFile
-$CXX $CXXFLAGS  -I "$FROBBY_INC_DIR"   FrobbyVersion.C  "$FROBBY_LIB"  "$GMP_LIB"  "$GMPXX_LIB"  -o FrobbyVersion         >> LogFile  2>&1
+echo "$CXX $CXXFLAGS  -I \"$FROBBY_INC_DIR\"  FrobbyVersion.C  \"$FROBBY_LIB\"  \"$GMPXX_LIB\"  \"$GMP_LIB\"   -o FrobbyVersion"  > LogFile
+$CXX $CXXFLAGS  -I "$FROBBY_INC_DIR"   FrobbyVersion.C  "$FROBBY_LIB"  "$GMPXX_LIB"  "$GMP_LIB"  -o FrobbyVersion         >> LogFile  2>&1
 if [ $? -ne 0 ]
 then
   echo "ERROR: Compilation of test program failed   $SCRIPT_NAME"  > /dev/stderr
