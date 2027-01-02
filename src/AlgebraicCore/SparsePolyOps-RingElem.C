@@ -1006,6 +1006,18 @@ namespace CoCoA
   }
 
 
+  RingElem SolveLinearUnivariate(ConstRefRingElem f)
+  {
+    const ring& P = owner(f);
+    if (!IsSparsePolyRing(P))  CoCoA_THROW_ERROR1(ERR::ReqElemSparsePolyRing);
+    if (IsZero(f) || IsConstant(f))
+      CoCoA_THROW_ERROR2(ERR::BadArg, "Poly must be linear");
+    if (UnivariateIndetIndex(f) < 0)  CoCoA_THROW_ERROR1(ERR::ReqUnivariate);
+    if (deg(f) != 1)  CoCoA_THROW_ERROR2(ERR::BadArg, "Poly must be linear");
+    return -ConstantCoeff(f)/LC(f);
+  }
+
+
   RingElem ContentWRT(ConstRefRingElem f, const std::vector<long>& indets)
   {
     if (!IsSparsePolyRing(owner(f)))  CoCoA_THROW_ERROR1(ERR::ReqElemSparsePolyRing);

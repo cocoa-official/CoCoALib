@@ -362,6 +362,8 @@ Let ``expv`` be a ``vector<long>`` of size equal to the number of indeterminates
 - ``owner(f1)``    -- the owner of ``f1`` as a ``ring``
 - ``NumTerms(f1)`` -- the number of terms in ``f1`` with non-zero coefficient.
 - ``UnivariateIndetIndex(f)`` -- if ``f`` is univariate in j-th indet returns j, o/w returns -1; throws error if ``f`` is constant
+- ``SolveLinearUnivariate(f)`` -- returns the root ``-ConstantCoeff(f)/LC(f)`` of the nonzero, degree-1 univariate polynomial ``f``;
+                                 the result belongs to ``CoeffRing(owner(f))``.  Requires this quotient to be defined in the coefficient ring.
 - ``LPP(f1)``      -- the leading PP of ``f1``; it is an element of PPM(P).
                       Also known as //LT(f)// or //in(f)//
 - ``LF(f1)``       -- the leading form of ``f1``; sum of all summands of highest weighted [[degree]]; gives error if ``f1`` is zero.
